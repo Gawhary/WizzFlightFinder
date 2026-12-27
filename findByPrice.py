@@ -136,6 +136,10 @@ def parse_args():
         "--json-output", type=Path,
         help="Optionally write matching fares and search metadata to JSON.",
     )
+    parser.add_argument(
+        "--continue-after-exact", action="store_true",
+        help="Continue checking all selected routes after an exact-price match.",
+    )
     return parser.parse_args()
 
 
@@ -206,7 +210,7 @@ def main():
             f"Found {len(routes)} direct Wizz routes. Searching "
             f"{start.date()} through {end.date()}, fares from €{target_eur - max_under_eur:.2f} "
             f"to €{target_eur + max_over_eur:.2f}; exact €{target_eur:.2f} matches are highlighted; "
-            f"checking {len(priority_routes)} nearby priority routes first."
+            f"checking {len(priority_routes)} configured priority routes first."
         )
 
         unsupported_routes = set()
@@ -249,7 +253,7 @@ def main():
                         route_matches.append((entry.departure_date, price_eur))
 
                     for departure, price_eur in sorted(route_matches, key=lambda match: match[0]):
-                        exact_marker = "★ EXACT MATCH" if price_eur == TARGET_EUR else ""
+                        exact_marker = "★ EXACT MATCH" if price_eur == target_eur else ""
                         print(
                             f"MATCH: {departure.date()}  €{price_eur:.2f}  "
                             f"{exact_marker}  {origin_name} ({origin}) → "
@@ -264,7 +268,11 @@ def main():
                             "destination_name": destination_name,
                         })
                         found_count += 1
-                        if STOP_ON_EXACT_MATCH and price_eur == target_eur:
+                        if (
+                            STOP_ON_EXACT_MATCH
+                            and not args.continue_after_exact
+                            and price_eur == target_eur
+                        ):
                             stop_search = True
                             break
                 except Exception as error:
@@ -311,6 +319,7 @@ def main():
                 "date_to": end.date().isoformat(),
                 "routes_searched": len(routes),
                 "api_unavailable": api_unavailable,
+                "stopped_on_exact_match": stop_search,
                 "matches": matches,
             }
             args.json_output.parent.mkdir(parents=True, exist_ok=True)
