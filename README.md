@@ -16,7 +16,7 @@ Start the web app from this folder:
 python web_app.py
 ```
 
-Open `http://127.0.0.1:8080`. Enter direct route pairs like `EIN-WAW, EIN-WRO`, target fare, price tolerance, and days ahead, then choose **Run fare search**. Progress and matches appear in the page. The server only allows one search at a time and limits each web search to 20 routes and 450 days ahead.
+Open `http://127.0.0.1:8080`. Every search covers the full direct Wizz network. Enter airport IATA codes such as `EIN, WAW` to prioritize routes whose origin and destination are both in that list, followed by routes touching one priority airport, and then all other routes. Leave the field blank to use `PRIORITY_AIRPORTS` configured in the script. Set the fare and date options, then choose **Run fare search**. Progress and matches appear in the page. The server allows one search at a time and limits the priority list to 20 airports and the date range to 450 days ahead.
 
 To use it from your phone while it is connected to the same network, set `WIZZ_WEB_HOST=0.0.0.0`, set a private access key, start the server, and open `http://<computer-LAN-address>:8080` on the phone. On PowerShell:
 
@@ -45,7 +45,7 @@ python findByPrice.py
 For a targeted terminal scan and optional JSON output:
 
 ```powershell
-python findByPrice.py --routes EIN-WAW,EIN-WRO --target-eur 65.99 --max-under-eur 1 --max-over-eur 5 --days-ahead 90 450 --json-output results.json
+python findByPrice.py --priority-airports EIN,WAW --target-eur 65.99 --max-under-eur 1 --max-over-eur 5 --days-ahead 90 450 --json-output results.json
 ```
 
 Fares and availability can change before booking. This is an unofficial project and is not affiliated with Wizz Air.

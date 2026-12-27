@@ -20,7 +20,7 @@ SCRIPT = ROOT / "findByPrice.py"
 HOST = os.environ.get("WIZZ_WEB_HOST", "127.0.0.1")
 PORT = int(os.environ.get("WIZZ_WEB_PORT", "8080"))
 ACCESS_TOKEN = os.environ.get("WIZZ_WEB_TOKEN", "")
-MAX_ROUTES = 20
+MAX_PRIORITY_AIRPORTS = 20
 MAX_DATE_SPAN = 450
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -59,8 +59,10 @@ def scan_worker(job_id: str, options: dict) -> None:
             sys.executable,
             "-u",
             str(SCRIPT),
-            "--routes",
-            options["routes"],
+        ]
+        if options["priority_airports"]:
+            command.extend(["--priority-airports", options["priority_airports"]])
+        command.extend([
             "--target-eur",
             str(options["target_eur"]),
             "--max-under-eur",
@@ -73,7 +75,7 @@ def scan_worker(job_id: str, options: dict) -> None:
             "--continue-after-exact",
             "--json-output",
             str(output_path),
-        ]
+        ])
         try:
             with subprocess.Popen(
                 command,
@@ -192,16 +194,20 @@ class RequestHandler(BaseHTTPRequestHandler):
 def validate_options(options: object) -> dict:
     if not isinstance(options, dict):
         raise ValueError("Expected a JSON object of search settings.")
-    raw_routes = options.get("routes", "")
-    if not isinstance(raw_routes, str):
-        raise ValueError("Routes must be entered as comma-separated IATA pairs.")
-    route_tokens = [token.strip().upper() for token in raw_routes.split(",") if token.strip()]
-    if not route_tokens:
-        raise ValueError("Enter at least one route, for example EIN-WAW.")
-    if len(route_tokens) > MAX_ROUTES:
-        raise ValueError(f"Limit each search to {MAX_ROUTES} routes.")
-    if any(re.fullmatch(r"[A-Z]{3}-[A-Z]{3}", route) is None for route in route_tokens):
-        raise ValueError("Each route must be two three-letter IATA codes, such as EIN-WAW.")
+    raw_airports = options.get("priority_airports", "")
+    if not isinstance(raw_airports, str):
+        raise ValueError("Priority airports must be comma-separated IATA codes.")
+    airport_tokens = [
+        token.strip().upper() for token in raw_airports.split(",") if token.strip()
+    ]
+    if len(airport_tokens) > MAX_PRIORITY_AIRPORTS:
+        raise ValueError(
+            f"Limit each search to {MAX_PRIORITY_AIRPORTS} priority airports."
+        )
+    if any(re.fullmatch(r"[A-Z]{3}", airport) is None for airport in airport_tokens):
+        raise ValueError(
+            "Each priority airport must be a three-letter IATA code, such as EIN."
+        )
 
     def number(key: str, label: str, minimum: float, maximum: float) -> float:
         try:
@@ -231,9 +237,9 @@ def validate_options(options: object) -> dict:
     days_to = days("days_to", "End day")
     if days_to < days_from:
         raise ValueError("End day must be greater than or equal to start day.")
-    routes = ",".join(dict.fromkeys(route_tokens))
+    priority_airports = ",".join(dict.fromkeys(airport_tokens))
     return {
-        "routes": routes,
+        "priority_airports": priority_airports,
         "target_eur": target,
         "max_under_eur": under,
         "max_over_eur": over,

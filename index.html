@@ -108,21 +108,15 @@
       <div class="top-note">Wizz Air · fare watch</div>
     </header>
 
-    <section class="hero" aria-labelledby="title">
-      <div class="eyebrow">Your next getaway, for less</div>
-      <h1>Search fares.<br>Right here.</h1>
-      <p class="intro">Choose your routes, fare range and travel window. The Python scanner runs on the server and returns matching fares on this page.</p>
-    </section>
-
     <section class="panel search-panel" aria-labelledby="search-title">
       <h2 id="search-title">Search settings</h2>
-      <p class="form-help">Routes are direct origin-destination pairs. Enter IATA airport codes separated by commas. Searches are limited to 20 routes and 450 days ahead per run.</p>
+      <p class="form-help">All direct Wizz routes are searched. Enter airport IATA codes to prioritize routes between those airports first, followed by routes touching one priority airport, then the rest. Leave blank to use the priority airports configured in the script.</p>
       <div class="auth-panel" id="auth-panel">
         <div class="field"><label for="access-key">Private access key</label><input id="access-key" type="password" autocomplete="current-password" placeholder="Enter the server access key"></div>
       </div>
       <form id="search-form">
         <div class="form-grid">
-          <div class="field routes"><label for="routes">Routes</label><input id="routes" name="routes" value="EIN-WAW" placeholder="EIN-WAW, EIN-WRO" required autocomplete="off"></div>
+          <div class="field routes"><label for="priority-airports">Priority airports</label><input id="priority-airports" name="priority_airports" value="EIN, WAW" placeholder="EIN, WAW" autocomplete="off"></div>
           <div class="field target"><label for="target-input">Target fare (€)</label><input id="target-input" name="target_eur" type="number" min="0.01" step="0.01" value="65.99" required></div>
           <div class="field small"><label for="under">Below (€)</label><input id="under" name="max_under_eur" type="number" min="0" step="0.01" value="1" required></div>
           <div class="field small"><label for="over">Above (€)</label><input id="over" name="max_over_eur" type="number" min="0" step="0.01" value="5" required></div>

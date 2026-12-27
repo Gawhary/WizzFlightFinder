@@ -20,12 +20,9 @@ REQUEST_DELAY_SECONDS = 1.5
 RETRY_ATTEMPTS = 1  # Do not multiply load while the API is returning 503.
 MAX_CONSECUTIVE_503 = 10
 NEARBY_AIRPORTS_KM = 150
-STOP_ON_EXACT_MATCH = True  # Stop searching after the first exact match is found.
+STOP_ON_EXACT_MATCH = False  # Stop searching after the first exact match is found.
 
-PRIORITY_ROUTES = [
-    # Add routes in the order they should be searched, for example:
-    ("EIN", "WAW"),
-]
+PRIORITY_AIRPORTS = ["EIN", "WAW"]
 
 
 def date_windows(start, end, max_days=MAX_WINDOW_DAYS):
@@ -87,35 +84,40 @@ def nearby_airports(airport_data, iata, radius_km=NEARBY_AIRPORTS_KM):
     return [code for _, code in sorted(nearby, key=lambda item: (item[0], item[1]))]
 
 
-def expanded_priority_routes(priority_entries, airport_data=None):
-    """
-    Expand ('EIN', 'WAW') to nearby EIN and WAW routes.
-    ('EIN', 'WAW', 'WRO') also expands every nearby origin/destination pair.
-    """
-    routes = []
+def expanded_priority_airports(priority_airports, airport_data=None):
+    """Expand priority airports to nearby airports, preserving preference order."""
+    expanded = []
     seen = set()
-    for entry in priority_entries:
-        if len(entry) < 2:
-            continue
+    for iata in priority_airports:
+        nearby = nearby_airports(airport_data, iata) if airport_data is not None else [iata]
+        for code in nearby:
+            if code not in seen:
+                seen.add(code)
+                expanded.append(code)
+    return expanded
 
-        origins = [entry[0]]
-        destinations = list(entry[1:])
 
-        if airport_data is not None:
-            origins = nearby_airports(airport_data, entry[0])
-            destinations = list(dict.fromkeys(
-                nearby
-                for destination in entry[1:]
-                for nearby in nearby_airports(airport_data, destination)
-            ))
+def prioritize_routes(routes, priority_airports):
+    """Order routes between priority airports first without filtering any route."""
+    airport_rank = {
+        airport: index for index, airport in enumerate(priority_airports)
+    }
+    missing_rank = len(airport_rank)
 
-        for origin in origins:
-            for destination in destinations:
-                route = (origin, destination)
-                if route not in seen:
-                    seen.add(route)
-                    routes.append(route)
-    return routes
+    def route_rank(route):
+        origin_rank = airport_rank.get(route[0], missing_rank)
+        destination_rank = airport_rank.get(route[1], missing_rank)
+        origin_is_priority = origin_rank < missing_rank
+        destination_is_priority = destination_rank < missing_rank
+        if origin_is_priority and destination_is_priority:
+            return (0, origin_rank, destination_rank)
+        if origin_is_priority:
+            return (1, origin_rank, 0)
+        if destination_is_priority:
+            return (1, destination_rank, 1)
+        return (2, 0, 0)
+
+    return sorted(routes, key=route_rank)
 
 
 def parse_args():
@@ -128,18 +130,24 @@ def parse_args():
         default=DAYS_AHEAD,
     )
     parser.add_argument(
-        "--routes",
-        help="Comma-separated direct route pairs, such as EIN-WAW,EIN-WRO. "
-        "Omit to scan the entire Wizz Air network.",
+        "--priority-airports",
+        help="Comma-separated IATA airports to prioritize, such as EIN,WAW. "
+        "All direct routes are still searched. Defaults to PRIORITY_AIRPORTS.",
     )
     parser.add_argument(
         "--json-output", type=Path,
         help="Optionally write matching fares and search metadata to JSON.",
     )
-    parser.add_argument(
-        "--continue-after-exact", action="store_true",
+    exact_match_group = parser.add_mutually_exclusive_group()
+    exact_match_group.add_argument(
+        "--stop-on-exact-match", dest="stop_on_exact_match", action="store_true",
+        help="Stop searching after finding an exact-price fare.",
+    )
+    exact_match_group.add_argument(
+        "--continue-after-exact", dest="stop_on_exact_match", action="store_false",
         help="Continue checking all selected routes after an exact-price match.",
     )
+    parser.set_defaults(stop_on_exact_match=STOP_ON_EXACT_MATCH)
     return parser.parse_args()
 
 
@@ -161,17 +169,19 @@ def main():
     windows.reverse()  # Search the farthest dates first.
 
     airport_data = airportsdata.load("IATA")
-    if args.routes:
-        priority_routes = []
-        for route_text in args.routes.split(","):
-            parts = route_text.strip().upper().split("-")
-            if len(parts) != 2 or not all(parts):
-                raise SystemExit(
-                    f"Invalid route {route_text!r}; expected ORIGIN-DESTINATION"
-                )
-            priority_routes.append((parts[0], parts[1]))
+    if args.priority_airports is None:
+        configured_priority_airports = PRIORITY_AIRPORTS
     else:
-        priority_routes = expanded_priority_routes(PRIORITY_ROUTES, airport_data)
+        configured_priority_airports = [
+            code.strip().upper()
+            for code in args.priority_airports.split(",")
+            if code.strip()
+        ]
+    if any(len(code) != 3 or not code.isalpha() for code in configured_priority_airports):
+        raise SystemExit("Priority airports must be three-letter IATA codes.")
+    priority_airports = expanded_priority_airports(
+        configured_priority_airports, airport_data
+    )
 
     client = WizzAir()
     try:
@@ -190,27 +200,15 @@ def main():
                     stations[connection.iata].name,
                 ))
 
-        if args.routes:
-            requested_routes = set(priority_routes)
-            routes = [
-                route for route in routes
-                if (route[0], route[1]) in requested_routes
-            ]
-
-        priority_indexes = {
-            route: index for index, route in enumerate(priority_routes)
-        }
-        routes.sort(
-            key=lambda route: priority_indexes.get(
-                (route[0], route[1]), len(priority_routes)
-            )
-        )
+        routes = prioritize_routes(routes, priority_airports)
+        priority_set = set(priority_airports)
 
         print(
             f"Found {len(routes)} direct Wizz routes. Searching "
             f"{start.date()} through {end.date()}, fares from €{target_eur - max_under_eur:.2f} "
             f"to €{target_eur + max_over_eur:.2f}; exact €{target_eur:.2f} matches are highlighted; "
-            f"checking {len(priority_routes)} configured priority routes first."
+            f"prioritizing routes between {len(configured_priority_airports)} airports "
+            f"({len(priority_airports)} including nearby airports) first."
         )
 
         unsupported_routes = set()
@@ -220,7 +218,7 @@ def main():
         stop_search = False
         matches = []
         for index, (origin, destination, operation_start, origin_name, destination_name) in enumerate(routes, 1):
-            if index % 100 == 1 or (origin, destination) in priority_indexes:
+            if index % 100 == 1 or origin in priority_set or destination in priority_set:
                 print(f"Checking route {index}/{len(routes)}: {origin} → {destination}")
 
             for window_start, window_end in windows:
@@ -269,8 +267,7 @@ def main():
                         })
                         found_count += 1
                         if (
-                            STOP_ON_EXACT_MATCH
-                            and not args.continue_after_exact
+                            args.stop_on_exact_match
                             and price_eur == target_eur
                         ):
                             stop_search = True
