@@ -1,0 +1,84 @@
+name: Refresh fare snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: Comma-separated direct routes (for example EIN-WAW,EIN-WRO)
+        required: true
+        default: EIN-WAW
+        type: string
+      target_eur:
+        description: Target fare in euros
+        required: true
+        default: "65.99"
+        type: string
+      max_under_eur:
+        description: Maximum euros below target
+        required: true
+        default: "1"
+        type: string
+      max_over_eur:
+        description: Maximum euros above target
+        required: true
+        default: "5"
+        type: string
+      days_from:
+        description: Search start, days from today
+        required: true
+        default: "90"
+        type: string
+      days_to:
+        description: Search end, days from today
+        required: true
+        default: "450"
+        type: string
+  schedule:
+    - cron: "17 */12 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fare-snapshot
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scanner dependencies
+        run: python -m pip install --disable-pip-version-check flywizz airportsdata
+
+      - name: Search configured routes
+        env:
+          ROUTES: ${{ github.event.inputs.routes || 'EIN-WAW' }}
+          TARGET_EUR: ${{ github.event.inputs.target_eur || '65.99' }}
+          MAX_UNDER_EUR: ${{ github.event.inputs.max_under_eur || '1' }}
+          MAX_OVER_EUR: ${{ github.event.inputs.max_over_eur || '5' }}
+          DAYS_FROM: ${{ github.event.inputs.days_from || '90' }}
+          DAYS_TO: ${{ github.event.inputs.days_to || '450' }}
+        run: >-
+          python findByPrice.py
+          --routes "$ROUTES"
+          --target-eur "$TARGET_EUR"
+          --max-under-eur "$MAX_UNDER_EUR"
+          --max-over-eur "$MAX_OVER_EUR"
+          --days-ahead "$DAYS_FROM" "$DAYS_TO"
+          --continue-after-exact
+          --json-output data/latest.json
+
+      - name: Publish latest snapshot
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Update fare snapshot"
+          file_pattern: data/latest.json

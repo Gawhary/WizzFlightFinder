@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f0">
+  <meta name="description" content="A mobile-friendly dashboard for Wizz Air fares near your target price.">
+  <title>Wizz Fare Scout</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18251f;
+      --muted: #68766e;
+      --paper: #f5f5f0;
+      --card: #fff;
+      --line: #e5e9e2;
+      --green: #c7f36b;
+      --green-dark: #24451b;
+      --orange: #f5a569;
+      --shadow: 0 14px 40px #1c2c2110;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    a { color: inherit; }
+    .shell { width: min(100% - 36px, 960px); margin: auto; padding: 22px 0 52px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 42px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: var(--green); font-size: 20px; }
+    .top-note { color: var(--muted); font-size: 13px; }
+    .hero { max-width: 670px; margin-bottom: 30px; }
+    .eyebrow { color: #517244; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; font-size: 11px; }
+    h1 { margin: 12px 0 10px; font-size: clamp(38px, 8vw, 66px); line-height: .99; letter-spacing: -.065em; }
+    .intro { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0; max-width: 570px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 18px; }
+    .button { min-height: 45px; display: inline-flex; align-items: center; justify-content: center; padding: 0 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); text-decoration: none; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+    .button.primary { border-color: var(--green); background: var(--green); color: var(--green-dark); }
+    .button:disabled { cursor: wait; opacity: .65; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
+    .stat, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 19px; box-shadow: var(--shadow); }
+    .stat { padding: 18px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { display: block; margin-top: 9px; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+    .panel { overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 21px 22px; border-bottom: 1px solid var(--line); }
+    h2 { font-size: 18px; letter-spacing: -.03em; margin: 0; }
+    .count { border-radius: 999px; padding: 6px 10px; background: #eff3eb; color: #52634e; font-weight: 750; font-size: 11px; white-space: nowrap; }
+    .results { padding: 0 22px; }
+    .fare { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .fare:last-child { border-bottom: 0; }
+    .route { font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+    .codes { color: var(--muted); font-size: 12px; font-weight: 600; margin-left: 5px; }
+    .date { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .price { text-align: right; font-size: 19px; font-weight: 850; letter-spacing: -.04em; }
+    .price.exact { color: #397128; }
+    .exact-label { display: block; color: #60804e; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+    .status { margin: 16px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .empty { padding: 42px 18px; text-align: center; color: var(--muted); line-height: 1.6; }
+    .empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 7px; }
+    .notice { display: flex; gap: 12px; margin-top: 17px; padding: 15px; border-radius: 15px; background: #edf1e8; color: #53634e; font-size: 12px; line-height: 1.5; }
+    .notice-icon { font-size: 16px; }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; color: var(--muted); font-size: 11px; }
+    footer a { text-decoration: none; }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 26px, 960px); padding-top: 16px; }
+      header { margin-bottom: 32px; }
+      .top-note { text-align: right; font-size: 11px; }
+      .summary { gap: 8px; }
+      .stat { padding: 14px 12px; border-radius: 15px; }
+      .stat-value { font-size: 18px; }
+      .stat-label { font-size: 10px; }
+      .panel-head { padding: 17px 16px; }
+      .results { padding: 0 16px; }
+      .fare { padding: 16px 0; }
+      .route { font-size: 14px; }
+      .toolbar .button { flex: 1; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✈</span><span>fare scout</span></div>
+      <div class="top-note">Wizz Air · fare watch</div>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <div class="eyebrow">Your next getaway, for less</div>
+      <h1>Good fares.<br>Less scrolling.</h1>
+      <p class="intro">A simple snapshot of Wizz Air fares around your target price. Set up a search in GitHub Actions, then check the latest results here from any device.</p>
+      <div class="toolbar">
+        <a class="button primary" id="run-search" href="https://github.com" target="_blank" rel="noopener">Run a search ↗</a>
+        <button class="button" id="refresh" type="button">Refresh results</button>
+      </div>
+    </section>
+
+    <section class="summary" aria-label="Search summary">
+      <div class="stat"><span class="stat-label">Price target</span><strong class="stat-value" id="target">—</strong></div>
+      <div class="stat"><span class="stat-label">Search window</span><strong class="stat-value" id="window">—</strong></div>
+      <div class="stat"><span class="stat-label">Last updated</span><strong class="stat-value" id="updated">—</strong></div>
+    </section>
+
+    <section class="panel" aria-labelledby="results-title">
+      <div class="panel-head"><h2 id="results-title">Matching fares</h2><span class="count" id="count">Loading…</span></div>
+      <div class="results" id="results" aria-live="polite"><div class="empty">Loading latest fare results…</div></div>
+    </section>
+    <p class="status" id="status" role="status"></p>
+    <aside class="notice"><span class="notice-icon" aria-hidden="true">ⓘ</span><span>This is a static GitHub Pages dashboard, not a live flight search. GitHub Actions refreshes its snapshot on a schedule. Use “Run a search” to launch an on-demand scan; searches query Wizz Air's public timetable data and can be rate-limited or unavailable.</span></aside>
+    <footer><span>Unofficial fare-finding project · Prices and availability can change.</span><a href="https://www.wizzair.com/" target="_blank" rel="noopener">Book directly with Wizz Air ↗</a></footer>
+  </main>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const money = (value) => `€${Number(value).toFixed(2)}`;
+    const dateText = (value) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+
+    function setWorkflowLink() {
+      const parts = location.pathname.split("/").filter(Boolean);
+      const isPages = location.hostname.endsWith("github.io") && parts.length > 0;
+      if (isPages) {
+        const owner = location.hostname.split(".")[0];
+        const repo = parts[0];
+        $("#run-search").href = `https://github.com/${owner}/${repo}/actions/workflows/refresh-fares.yml`;
+      } else {
+        $("#run-search").href = "https://github.com";
+        $("#run-search").title = "Open the repository's Actions tab after publishing to GitHub Pages";
+      }
+    }
+
+    function render(data) {
+      $("#target").textContent = data.target_eur == null ? "—" : money(data.target_eur);
+      $("#window").textContent = data.date_from && data.date_to ? `${dateText(data.date_from)} – ${dateText(data.date_to)}` : "—";
+      $("#updated").textContent = data.generated_at ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.generated_at)) : "Not yet";
+      const matches = Array.isArray(data.matches) ? [...data.matches] : [];
+      matches.sort((a, b) => a.departure_date.localeCompare(b.departure_date) || a.price_eur - b.price_eur);
+      $("#count").textContent = `${matches.length} ${matches.length === 1 ? "fare" : "fares"}`;
+      if (!matches.length) {
+        $("#results").innerHTML = `<div class="empty"><strong>${data.api_unavailable ? "Wizz Air's timetable is temporarily unavailable" : "No matching fares in this snapshot"}</strong>${data.api_unavailable ? "The last scan stopped after repeated service errors. Try again later." : "Run a new search from the Actions page, or check back after the next scheduled scan."}</div>`;
+      } else {
+        $("#results").innerHTML = matches.map((fare) => {
+          const exact = Number(fare.price_eur) === Number(data.target_eur);
+          const cityPair = `${escapeHtml(fare.origin_name)} → ${escapeHtml(fare.destination_name)}`;
+          const airportCodes = `${escapeHtml(fare.origin_code)} → ${escapeHtml(fare.destination_code)}`;
+          return `<article class="fare"><div><div class="route">${cityPair}<span class="codes">${airportCodes}</span></div><div class="date">${dateText(fare.departure_date)}</div></div><div class="price ${exact ? "exact" : ""}">${money(fare.price_eur)}${exact ? '<span class="exact-label">Exact match</span>' : ""}</div></article>`;
+        }).join("");
+      }
+      $("#status").textContent = data.target_eur == null
+        ? "No search snapshot yet. Run a workflow to populate fare results."
+        : `Configured routes: ${data.routes_searched ?? 0} · Range: ${money(data.target_eur - data.max_under_eur)}–${money(data.target_eur + data.max_over_eur)}${data.stopped_on_exact_match ? " · Scan stopped at the first exact match." : ""}`;
+    }
+
+    async function loadResults() {
+      const button = $("#refresh");
+      button.disabled = true;
+      button.textContent = "Refreshing…";
+      try {
+        const response = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Could not load results (${response.status}).`);
+        render(await response.json());
+      } catch (error) {
+        $("#count").textContent = "Unavailable";
+        $("#results").innerHTML = `<div class="empty"><strong>Couldn't load the latest snapshot</strong>${error.message} Make sure the site is hosted over GitHub Pages.</div>`;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Refresh results";
+      }
+    }
+
+    setWorkflowLink();
+    $("#refresh").addEventListener("click", loadResults);
+    loadResults();
+  </script>
+</body>
+</html>
