@@ -1,11 +1,445 @@
 {
-  "generated_at": null,
-  "target_eur": null,
-  "max_under_eur": null,
-  "max_over_eur": null,
-  "date_from": null,
-  "date_to": null,
-  "routes_searched": 0,
+  "generated_at": "2026-12-27T10:16:50.974144+00:00",
+  "target_eur": 65.99,
+  "max_under_eur": 1.0,
+  "max_over_eur": 5.0,
+  "date_from": "2027-03-27",
+  "date_to": "2028-03-21",
+  "routes_searched": 1,
   "api_unavailable": false,
-  "matches": []
+  "stopped_on_exact_match": false,
+  "matches": [
+    {
+      "departure_date": "2028-02-27",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2028-02-10",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2028-02-14",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2028-02-15",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-12-30",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2028-01-02",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2028-01-03",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2028-01-04",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-22",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-23",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-25",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-26",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-27",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-28",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-12-09",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-12-10",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-05",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-06",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-11",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-12",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-13",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-14",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-15",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-18",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-19",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-20",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-11-21",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-27",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-28",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-29",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-10-04",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-10-06",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-10-07",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-10-11",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-10-12",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-10-13",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-28",
+      "price_eur": 65.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-02",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-03",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-04",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-05",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-09",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-11",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-12",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-15",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-16",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-20",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-09-21",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-03",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-04",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-05",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-09",
+      "price_eur": 69.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-11",
+      "price_eur": 65.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    },
+    {
+      "departure_date": "2027-08-16",
+      "price_eur": 65.99,
+      "origin_code": "EIN",
+      "origin_name": "Eindhoven",
+      "destination_code": "WAW",
+      "destination_name": "Warsaw Chopin\r\n"
+    }
+  ]
 }
