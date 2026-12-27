@@ -7,6 +7,9 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import airportsdata
+from flywizz import TimetableSearch, WizzAir
+
 TARGET_EUR = 65.99
 MAX_UNDER_EUR = 1.0  # Allow fares below the target.
 MAX_OVER_EUR = 5.0  # Set to 0 for an exact-price-only search.
@@ -150,15 +153,6 @@ def main():
         raise SystemExit("--days-ahead must be non-negative and end >= start")
     if max_under_eur < 0 or max_over_eur < 0:
         raise SystemExit("Price tolerances must be non-negative")
-
-    try:
-        import airportsdata
-        from flywizz import TimetableSearch, WizzAir
-    except ImportError as error:
-        raise SystemExit(
-            "Missing search dependency. Install with: "
-            "python -m pip install flywizz airportsdata"
-        ) from error
 
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     start = today + timedelta(days=days_ahead[0])
