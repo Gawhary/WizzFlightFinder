@@ -59,6 +59,23 @@
     .empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 7px; }
     .notice { display: flex; gap: 12px; margin-top: 17px; padding: 15px; border-radius: 15px; background: #edf1e8; color: #53634e; font-size: 12px; line-height: 1.5; }
     .notice-icon { font-size: 16px; }
+    .search-panel { margin: 20px 0; padding: 22px; }
+    .search-panel h2 { margin-bottom: 7px; }
+    .form-help { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 13px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.routes { grid-column: span 6; }
+    .field.target { grid-column: span 2; }
+    .field.small { grid-column: span 1; }
+    .field label { font-size: 11px; font-weight: 750; color: #4d5b51; }
+    .field input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: #fcfcfa; color: var(--ink); font: inherit; font-size: 14px; }
+    .field input:focus { outline: 2px solid #a4d857; border-color: transparent; }
+    .form-actions { display: flex; align-items: center; gap: 12px; margin-top: 17px; }
+    .form-error { color: #a33526; font-size: 12px; }
+    .auth-panel { display: none; margin: 0 0 16px; padding: 15px; background: #fff8e8; border: 1px solid #efdfb9; border-radius: 14px; }
+    .auth-panel.visible { display: block; }
+    .log-panel { margin-top: 16px; }
+    .log-output { max-height: 210px; overflow: auto; padding: 14px; background: #17231c; border-radius: 12px; color: #d8e8d8; font: 11px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
     footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; color: var(--muted); font-size: 11px; }
     footer a { text-decoration: none; }
     @media (max-width: 600px) {
@@ -74,6 +91,12 @@
       .fare { padding: 16px 0; }
       .route { font-size: 14px; }
       .toolbar .button { flex: 1; }
+      .search-panel { padding: 17px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .field.routes { grid-column: span 2; }
+      .field.target { grid-column: span 2; }
+      .field.small { grid-column: span 1; }
+      .form-actions { align-items: stretch; flex-direction: column; }
       footer { flex-direction: column; }
     }
   </style>
@@ -87,12 +110,28 @@
 
     <section class="hero" aria-labelledby="title">
       <div class="eyebrow">Your next getaway, for less</div>
-      <h1>Good fares.<br>Less scrolling.</h1>
-      <p class="intro">A simple snapshot of Wizz Air fares around your target price. Set up a search in GitHub Actions, then check the latest results here from any device.</p>
-      <div class="toolbar">
-        <a class="button primary" id="run-search" href="https://github.com" target="_blank" rel="noopener">Run a search ↗</a>
-        <button class="button" id="refresh" type="button">Refresh results</button>
+      <h1>Search fares.<br>Right here.</h1>
+      <p class="intro">Choose your routes, fare range and travel window. The Python scanner runs on the server and returns matching fares on this page.</p>
+    </section>
+
+    <section class="panel search-panel" aria-labelledby="search-title">
+      <h2 id="search-title">Search settings</h2>
+      <p class="form-help">Routes are direct origin-destination pairs. Enter IATA airport codes separated by commas. Searches are limited to 20 routes and 450 days ahead per run.</p>
+      <div class="auth-panel" id="auth-panel">
+        <div class="field"><label for="access-key">Private access key</label><input id="access-key" type="password" autocomplete="current-password" placeholder="Enter the server access key"></div>
       </div>
+      <form id="search-form">
+        <div class="form-grid">
+          <div class="field routes"><label for="routes">Routes</label><input id="routes" name="routes" value="EIN-WAW" placeholder="EIN-WAW, EIN-WRO" required autocomplete="off"></div>
+          <div class="field target"><label for="target-input">Target fare (€)</label><input id="target-input" name="target_eur" type="number" min="0.01" step="0.01" value="65.99" required></div>
+          <div class="field small"><label for="under">Below (€)</label><input id="under" name="max_under_eur" type="number" min="0" step="0.01" value="1" required></div>
+          <div class="field small"><label for="over">Above (€)</label><input id="over" name="max_over_eur" type="number" min="0" step="0.01" value="5" required></div>
+          <div class="field small"><label for="days-from">From (days)</label><input id="days-from" name="days_from" type="number" min="0" max="450" step="1" value="90" required></div>
+          <div class="field small"><label for="days-to">To (days)</label><input id="days-to" name="days_to" type="number" min="0" max="450" step="1" value="450" required></div>
+        </div>
+        <div class="form-actions"><button class="button primary" id="submit-search" type="submit">Run fare search</button><span class="form-error" id="form-error" role="alert"></span></div>
+      </form>
+      <div class="log-panel" id="log-panel" hidden><div class="panel-head" style="padding: 0 0 10px; border: 0"><h2>Search progress</h2><span class="count" id="job-status">Queued</span></div><pre class="log-output" id="log-output" aria-live="polite"></pre></div>
     </section>
 
     <section class="summary" aria-label="Search summary">
@@ -102,11 +141,11 @@
     </section>
 
     <section class="panel" aria-labelledby="results-title">
-      <div class="panel-head"><h2 id="results-title">Matching fares</h2><span class="count" id="count">Loading…</span></div>
-      <div class="results" id="results" aria-live="polite"><div class="empty">Loading latest fare results…</div></div>
+      <div class="panel-head"><h2 id="results-title">Matching fares</h2><span class="count" id="count">No search yet</span></div>
+      <div class="results" id="results" aria-live="polite"><div class="empty"><strong>Ready when you are</strong>Choose your search settings above and run a fare search to see matching flights here.</div></div>
     </section>
     <p class="status" id="status" role="status"></p>
-    <aside class="notice"><span class="notice-icon" aria-hidden="true">ⓘ</span><span>This is a static GitHub Pages dashboard, not a live flight search. GitHub Actions refreshes its snapshot on a schedule. Use “Run a search” to launch an on-demand scan; searches query Wizz Air's public timetable data and can be rate-limited or unavailable.</span></aside>
+    <aside class="notice"><span class="notice-icon" aria-hidden="true">ⓘ</span><span>This page requires the Python web server to be running. Keep it private: use the access-key option when hosting it on a network or internet-facing server. Results are indicative and Wizz Air may rate-limit searches.</span></aside>
     <footer><span>Unofficial fare-finding project · Prices and availability can change.</span><a href="https://www.wizzair.com/" target="_blank" rel="noopener">Book directly with Wizz Air ↗</a></footer>
   </main>
   <script>
@@ -114,18 +153,23 @@
     const money = (value) => `€${Number(value).toFixed(2)}`;
     const dateText = (value) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    const authPanel = $("#auth-panel");
+    let accessToken = sessionStorage.getItem("fare-scout-access-key") || "";
 
-    function setWorkflowLink() {
-      const parts = location.pathname.split("/").filter(Boolean);
-      const isPages = location.hostname.endsWith("github.io") && parts.length > 0;
-      if (isPages) {
-        const owner = location.hostname.split(".")[0];
-        const repo = parts[0];
-        $("#run-search").href = `https://github.com/${owner}/${repo}/actions/workflows/refresh-fares.yml`;
-      } else {
-        $("#run-search").href = "https://github.com";
-        $("#run-search").title = "Open the repository's Actions tab after publishing to GitHub Pages";
+    async function api(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (options.body) headers["Content-Type"] = "application/json";
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const response = await fetch(path, { ...options, headers, cache: "no-store" });
+      const payload = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        accessToken = "";
+        sessionStorage.removeItem("fare-scout-access-key");
+        authPanel.classList.add("visible");
+        throw new Error("Enter the valid server access key, then try again.");
       }
+      if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
+      return payload;
     }
 
     function render(data) {
@@ -136,13 +180,14 @@
       matches.sort((a, b) => a.departure_date.localeCompare(b.departure_date) || a.price_eur - b.price_eur);
       $("#count").textContent = `${matches.length} ${matches.length === 1 ? "fare" : "fares"}`;
       if (!matches.length) {
-        $("#results").innerHTML = `<div class="empty"><strong>${data.api_unavailable ? "Wizz Air's timetable is temporarily unavailable" : "No matching fares in this snapshot"}</strong>${data.api_unavailable ? "The last scan stopped after repeated service errors. Try again later." : "Run a new search from the Actions page, or check back after the next scheduled scan."}</div>`;
+        $("#results").innerHTML = `<div class="empty"><strong>${data.api_unavailable ? "Wizz Air's timetable is temporarily unavailable" : "No matching fares found"}</strong>${data.api_unavailable ? "The scan stopped after repeated service errors. Try again later." : "Try changing the target price, route, or travel window and search again."}</div>`;
       } else {
         $("#results").innerHTML = matches.map((fare) => {
           const exact = Number(fare.price_eur) === Number(data.target_eur);
           const cityPair = `${escapeHtml(fare.origin_name)} → ${escapeHtml(fare.destination_name)}`;
           const airportCodes = `${escapeHtml(fare.origin_code)} → ${escapeHtml(fare.destination_code)}`;
-          return `<article class="fare"><div><div class="route">${cityPair}<span class="codes">${airportCodes}</span></div><div class="date">${dateText(fare.departure_date)}</div></div><div class="price ${exact ? "exact" : ""}">${money(fare.price_eur)}${exact ? '<span class="exact-label">Exact match</span>' : ""}</div></article>`;
+          const wizzUrl = `https://www.wizzair.com/en-gb/booking/select-flight/${encodeURIComponent(fare.origin_code)}/${encodeURIComponent(fare.destination_code)}/${fare.departure_date}/1/0/0/null`;
+          return `<article class="fare"><div><div class="route">${cityPair}<span class="codes">${airportCodes}</span></div><div class="date">${dateText(fare.departure_date)}</div></div><div class="price ${exact ? "exact" : ""}"><a href="${wizzUrl}" target="_blank" rel="noopener" style="text-decoration:none">${money(fare.price_eur)} ↗</a>${exact ? '<span class="exact-label">Exact match</span>' : ""}</div></article>`;
         }).join("");
       }
       $("#status").textContent = data.target_eur == null
@@ -150,26 +195,66 @@
         : `Configured routes: ${data.routes_searched ?? 0} · Range: ${money(data.target_eur - data.max_under_eur)}–${money(data.target_eur + data.max_over_eur)}${data.stopped_on_exact_match ? " · Scan stopped at the first exact match." : ""}`;
     }
 
-    async function loadResults() {
-      const button = $("#refresh");
-      button.disabled = true;
-      button.textContent = "Refreshing…";
-      try {
-        const response = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!response.ok) throw new Error(`Could not load results (${response.status}).`);
-        render(await response.json());
-      } catch (error) {
-        $("#count").textContent = "Unavailable";
-        $("#results").innerHTML = `<div class="empty"><strong>Couldn't load the latest snapshot</strong>${error.message} Make sure the site is hosted over GitHub Pages.</div>`;
-      } finally {
-        button.disabled = false;
-        button.textContent = "Refresh results";
+    async function pollJob(jobId) {
+      const logPanel = $("#log-panel");
+      logPanel.hidden = false;
+      let lastLogCount = 0;
+      while (true) {
+        const job = await api(`/api/jobs/${encodeURIComponent(jobId)}`);
+        $("#job-status").textContent = job.status;
+        const lines = (job.logs || []).slice(lastLogCount);
+        if (lines.length) {
+          $("#log-output").textContent += `${lines.join("\n")}\n`;
+          lastLogCount += lines.length;
+          $("#log-output").scrollTop = $("#log-output").scrollHeight;
+        }
+        if (["succeeded", "failed"].includes(job.status)) {
+          if (job.result) render(job.result);
+          if (job.error) {
+            $("#form-error").textContent = job.error;
+            $("#count").textContent = "Search failed";
+            $("#results").innerHTML = '<div class="empty"><strong>Search could not finish</strong>Check the progress log above for details, correct the settings if needed, and try again.</div>';
+          }
+          if (job.status === "succeeded") $("#count").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1200));
       }
     }
 
-    setWorkflowLink();
-    $("#refresh").addEventListener("click", loadResults);
-    loadResults();
+    $("#search-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      $("#form-error").textContent = "";
+      $("#log-output").textContent = "";
+      const submitButton = $("#submit-search");
+      submitButton.disabled = true;
+      submitButton.textContent = "Starting search…";
+      try {
+        if (authPanel.classList.contains("visible")) {
+          accessToken = $("#access-key").value.trim();
+          if (accessToken) sessionStorage.setItem("fare-scout-access-key", accessToken);
+        }
+        const form = new FormData(event.currentTarget);
+        const settings = Object.fromEntries(form.entries());
+        for (const key of ["target_eur", "max_under_eur", "max_over_eur"]) settings[key] = Number(settings[key]);
+        for (const key of ["days_from", "days_to"]) settings[key] = Number(settings[key]);
+        const response = await api("/api/search", { method: "POST", body: JSON.stringify(settings) });
+        render({ target_eur: settings.target_eur, max_under_eur: settings.max_under_eur, max_over_eur: settings.max_over_eur, matches: [] });
+        $("#count").textContent = "Searching…";
+        await pollJob(response.job_id);
+      } catch (error) {
+        $("#form-error").textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Run fare search";
+      }
+    });
+
+    api("/api/config").then((config) => {
+      if (config.auth_required) authPanel.classList.add("visible");
+    }).catch((error) => {
+      $("#form-error").textContent = `${error.message} Open this page from the running Python server, not as a local file.`;
+    });
   </script>
 </body>
 </html>
