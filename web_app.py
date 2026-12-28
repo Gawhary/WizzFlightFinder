@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 SCRIPT = ROOT / "findByPrice.py"
 HOST = os.environ.get("WIZZ_WEB_HOST", "127.0.0.1")
-PORT = int(os.environ.get("WIZZ_WEB_PORT", "8080"))
+PORT = int(os.environ.get("WIZZ_WEB_PORT", os.environ.get("PORT", "8080")))
 ACCESS_TOKEN = os.environ.get("WIZZ_WEB_TOKEN", "")
 MAX_PRIORITY_AIRPORTS = 20
 MAX_DATE_SPAN = 450
