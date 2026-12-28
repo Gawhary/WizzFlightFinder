@@ -26,12 +26,6 @@ JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 ACTIVE_JOB: str | None = None
 
-if HOST not in {"127.0.0.1", "localhost", "::1"} and not ACCESS_TOKEN:
-    raise SystemExit(
-        "Refusing to listen on a public interface without WIZZ_WEB_TOKEN. "
-        "Set a long random token before exposing this server."
-    )
-
 
 def authorized(handler: BaseHTTPRequestHandler) -> bool:
     if not ACCESS_TOKEN:
