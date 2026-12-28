@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f5f0">
   <meta name="description" content="A mobile-friendly dashboard for Wizz Air fares near your target price.">
-  <title>Wizz Fare Scout</title>
+  <title>Wizz Flight Alternative Finder</title>
   <style>
     :root {
       color-scheme: light;
@@ -34,7 +34,9 @@
     .intro { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0; max-width: 570px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 18px; }
     .button { min-height: 45px; display: inline-flex; align-items: center; justify-content: center; padding: 0 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); text-decoration: none; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+    .button[hidden] { display: none; }
     .button.primary { border-color: var(--green); background: var(--green); color: var(--green-dark); }
+    .button.stop { border-color: #efc8bf; background: #fff4f1; color: #983d2c; }
     .button:disabled { cursor: wait; opacity: .65; }
     .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
     .stat, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 19px; box-shadow: var(--shadow); }
@@ -70,6 +72,9 @@
     .field label { font-size: 11px; font-weight: 750; color: #4d5b51; }
     .field input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: #fcfcfa; color: var(--ink); font: inherit; font-size: 14px; }
     .field input:focus { outline: 2px solid #a4d857; border-color: transparent; }
+    .checkbox-field { display: flex; align-items: flex-start; gap: 10px; margin-top: 15px; color: #4d5b51; font-size: 13px; line-height: 1.45; }
+    .checkbox-field input { width: 18px; height: 18px; margin: 0; accent-color: #75a934; flex: 0 0 auto; }
+    .checkbox-field label { cursor: pointer; }
     .form-actions { display: flex; align-items: center; gap: 12px; margin-top: 17px; }
     .form-error { color: #a33526; font-size: 12px; }
     .auth-panel { display: none; margin: 0 0 16px; padding: 15px; background: #fff8e8; border: 1px solid #efdfb9; border-radius: 14px; }
@@ -104,7 +109,7 @@
 <body>
   <main class="shell">
     <header>
-      <div class="brand"><span class="brand-mark" aria-hidden="true">✈</span><span>fare scout</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✈</span><span>flight alternative finder</span></div>
       <div class="top-note">Wizz Air · fare watch</div>
     </header>
 
@@ -123,7 +128,8 @@
           <div class="field small"><label for="days-from">From (days)</label><input id="days-from" name="days_from" type="number" min="0" max="450" step="1" value="90" required></div>
           <div class="field small"><label for="days-to">To (days)</label><input id="days-to" name="days_to" type="number" min="0" max="450" step="1" value="450" required></div>
         </div>
-        <div class="form-actions"><button class="button primary" id="submit-search" type="submit">Run fare search</button><span class="form-error" id="form-error" role="alert"></span></div>
+        <div class="checkbox-field"><input id="stop-on-exact-match" name="stop_on_exact_match" type="checkbox"><label for="stop-on-exact-match">Stop searching after finding the first exact-price fare</label></div>
+        <div class="form-actions"><button class="button primary" id="submit-search" type="submit">Run fare search</button><button class="button stop" id="stop-search" type="button" hidden>Stop search</button><span class="form-error" id="form-error" role="alert"></span></div>
       </form>
       <div class="log-panel" id="log-panel" hidden><div class="panel-head" style="padding: 0 0 10px; border: 0"><h2>Search progress</h2><span class="count" id="job-status">Queued</span></div><pre class="log-output" id="log-output" aria-live="polite"></pre></div>
     </section>
@@ -149,6 +155,7 @@
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
     const authPanel = $("#auth-panel");
     let accessToken = sessionStorage.getItem("fare-scout-access-key") || "";
+    let activeJobId = null;
 
     async function api(path, options = {}) {
       const headers = { ...(options.headers || {}) };
@@ -202,14 +209,21 @@
           lastLogCount += lines.length;
           $("#log-output").scrollTop = $("#log-output").scrollHeight;
         }
-        if (["succeeded", "failed"].includes(job.status)) {
+        if (["succeeded", "failed", "cancelled"].includes(job.status)) {
           if (job.result) render(job.result);
-          if (job.error) {
+          if (job.status === "cancelled") {
+            $("#job-status").textContent = "stopped";
+            $("#count").textContent = "Search stopped";
+            $("#results").innerHTML = '<div class="empty"><strong>Search stopped</strong>The scanner was stopped before the search finished.</div>';
+            $("#form-error").textContent = "";
+          } else if (job.error) {
             $("#form-error").textContent = job.error;
             $("#count").textContent = "Search failed";
             $("#results").innerHTML = '<div class="empty"><strong>Search could not finish</strong>Check the progress log above for details, correct the settings if needed, and try again.</div>';
           }
           if (job.status === "succeeded") $("#count").scrollIntoView({ behavior: "smooth", block: "center" });
+          activeJobId = null;
+          $("#stop-search").hidden = true;
           return;
         }
         await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -232,7 +246,12 @@
         const settings = Object.fromEntries(form.entries());
         for (const key of ["target_eur", "max_under_eur", "max_over_eur"]) settings[key] = Number(settings[key]);
         for (const key of ["days_from", "days_to"]) settings[key] = Number(settings[key]);
+        settings.stop_on_exact_match = $("#stop-on-exact-match").checked;
         const response = await api("/api/search", { method: "POST", body: JSON.stringify(settings) });
+        activeJobId = response.job_id;
+        $("#stop-search").hidden = false;
+        $("#stop-search").disabled = false;
+        $("#stop-search").textContent = "Stop search";
         render({ target_eur: settings.target_eur, max_under_eur: settings.max_under_eur, max_over_eur: settings.max_over_eur, matches: [] });
         $("#count").textContent = "Searching…";
         await pollJob(response.job_id);
@@ -241,6 +260,26 @@
       } finally {
         submitButton.disabled = false;
         submitButton.textContent = "Run fare search";
+        if (!activeJobId) $("#stop-search").hidden = true;
+      }
+    });
+
+    $("#stop-search").addEventListener("click", async () => {
+      if (!activeJobId) return;
+      const button = $("#stop-search");
+      button.disabled = true;
+      button.textContent = "Stopping…";
+      $("#form-error").textContent = "";
+      try {
+        await api(`/api/jobs/${encodeURIComponent(activeJobId)}/cancel`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        $("#job-status").textContent = "cancelling";
+      } catch (error) {
+        $("#form-error").textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Stop search";
       }
     });
 

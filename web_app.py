@@ -24,6 +24,7 @@ MAX_PRIORITY_AIRPORTS = 20
 MAX_DATE_SPAN = 450
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+JOB_PROCESSES: dict[str, subprocess.Popen] = {}
 ACTIVE_JOB: str | None = None
 
 
@@ -43,6 +44,15 @@ def send_json(handler: BaseHTTPRequestHandler, status: int, payload: dict) -> No
     handler.send_header("Cache-Control", "no-store")
     handler.end_headers()
     handler.wfile.write(body)
+
+
+def terminate_process(process: subprocess.Popen) -> None:
+    try:
+        if process.poll() is None:
+            process.terminate()
+    except OSError:
+        # The child may have exited after poll() but before terminate().
+        pass
 
 
 def scan_worker(job_id: str, options: dict) -> None:
@@ -66,11 +76,20 @@ def scan_worker(job_id: str, options: dict) -> None:
             "--days-ahead",
             str(options["days_from"]),
             str(options["days_to"]),
-            "--continue-after-exact",
+            "--stop-on-exact-match"
+            if options["stop_on_exact_match"]
+            else "--continue-after-exact",
             "--json-output",
             str(output_path),
         ])
         try:
+            with JOBS_LOCK:
+                if JOBS[job_id]["cancel_requested"]:
+                    JOBS[job_id]["status"] = "cancelled"
+                    if ACTIVE_JOB == job_id:
+                        ACTIVE_JOB = None
+                    return
+
             with subprocess.Popen(
                 command,
                 cwd=ROOT,
@@ -83,21 +102,36 @@ def scan_worker(job_id: str, options: dict) -> None:
                 bufsize=1,
             ) as process:
                 with JOBS_LOCK:
-                    JOBS[job_id]["status"] = "running"
+                    JOB_PROCESSES[job_id] = process
+                    if JOBS[job_id]["cancel_requested"]:
+                        JOBS[job_id]["status"] = "cancelling"
+                        terminate_process(process)
+                    else:
+                        JOBS[job_id]["status"] = "running"
                 assert process.stdout is not None
                 for line in process.stdout:
                     with JOBS_LOCK:
                         JOBS[job_id]["logs"].append(line.rstrip())
                 return_code = process.wait()
 
-            result = json.loads(output_path.read_text(encoding="utf-8")) if output_path.exists() else None
+            with JOBS_LOCK:
+                cancelled = JOBS[job_id]["cancel_requested"]
+            result = (
+                json.loads(output_path.read_text(encoding="utf-8"))
+                if not cancelled and output_path.exists()
+                else None
+            )
             with JOBS_LOCK:
                 JOBS[job_id]["result"] = result
-                JOBS[job_id]["status"] = "succeeded" if return_code == 0 and result else "failed"
-                if return_code != 0:
-                    JOBS[job_id]["error"] = f"Scanner exited with code {return_code}. Check the log."
-                elif result is None:
-                    JOBS[job_id]["error"] = "Scanner finished without producing a results file."
+                if cancelled:
+                    JOBS[job_id]["status"] = "cancelled"
+                    JOBS[job_id]["error"] = "Search stopped by user."
+                else:
+                    JOBS[job_id]["status"] = "succeeded" if return_code == 0 and result else "failed"
+                    if return_code != 0:
+                        JOBS[job_id]["error"] = f"Scanner exited with code {return_code}. Check the log."
+                    elif result is None:
+                        JOBS[job_id]["error"] = "Scanner finished without producing a results file."
         except Exception as error:
             with JOBS_LOCK:
                 JOBS[job_id]["status"] = "failed"
@@ -105,6 +139,7 @@ def scan_worker(job_id: str, options: dict) -> None:
                 JOBS[job_id]["logs"].append(f"Web server error: {error}")
         finally:
             with JOBS_LOCK:
+                JOB_PROCESSES.pop(job_id, None)
                 if ACTIVE_JOB == job_id:
                     ACTIVE_JOB = None
 
@@ -145,7 +180,9 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         global ACTIVE_JOB
-        if urlparse(self.path).path != "/api/search":
+        path = urlparse(self.path).path
+        cancel_match = re.fullmatch(r"/api/jobs/([a-f0-9]+)/cancel", path)
+        if path != "/api/search" and cancel_match is None:
             send_json(self, 404, {"error": "Not found."})
             return
         if not authorized(self):
@@ -157,6 +194,35 @@ class RequestHandler(BaseHTTPRequestHandler):
             return
         if self.headers.get_content_type() != "application/json":
             send_json(self, 415, {"error": "Expected an application/json request."})
+            return
+        if cancel_match:
+            try:
+                content_length = int(self.headers.get("Content-Length", "0"))
+                if content_length > 1_024:
+                    raise ValueError("Request body is too large.")
+                if content_length:
+                    json.loads(self.rfile.read(content_length))
+            except (ValueError, json.JSONDecodeError) as error:
+                send_json(self, 400, {"error": str(error)})
+                return
+            job_id = cancel_match.group(1)
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if job is None:
+                    send_json(self, 404, {"error": "Search not found."})
+                    return
+                if job["status"] in {"succeeded", "failed", "cancelled"}:
+                    send_json(self, 409, {"error": "This search has already finished."})
+                    return
+                process = JOB_PROCESSES.get(job_id)
+                if process is not None and process.poll() is not None:
+                    send_json(self, 409, {"error": "This search is already finishing."})
+                    return
+                job["cancel_requested"] = True
+                job["status"] = "cancelling"
+            if process is not None:
+                terminate_process(process)
+            send_json(self, 202, {"status": "cancelling"})
             return
         try:
             content_length = int(self.headers.get("Content-Length", "0"))
@@ -179,6 +245,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 "logs": [],
                 "result": None,
                 "error": None,
+                "cancel_requested": False,
             }
             ACTIVE_JOB = job_id
         threading.Thread(target=scan_worker, args=(job_id, normalized), daemon=True).start()
@@ -231,6 +298,9 @@ def validate_options(options: object) -> dict:
     days_to = days("days_to", "End day")
     if days_to < days_from:
         raise ValueError("End day must be greater than or equal to start day.")
+    stop_on_exact_match = options.get("stop_on_exact_match", False)
+    if not isinstance(stop_on_exact_match, bool):
+        raise ValueError("Stop-on-exact-match must be true or false.")
     priority_airports = ",".join(dict.fromkeys(airport_tokens))
     return {
         "priority_airports": priority_airports,
@@ -239,6 +309,7 @@ def validate_options(options: object) -> dict:
         "max_over_eur": over,
         "days_from": days_from,
         "days_to": days_to,
+        "stop_on_exact_match": stop_on_exact_match,
     }
 
 

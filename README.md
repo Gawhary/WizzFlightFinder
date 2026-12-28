@@ -16,7 +16,7 @@ Start the web app from this folder:
 python web_app.py
 ```
 
-Open `http://127.0.0.1:8080`. Every search covers the full direct Wizz network. Enter airport IATA codes such as `EIN, WAW` to prioritize routes whose origin and destination are both in that list, followed by routes touching one priority airport, and then all other routes. Leave the field blank to use `PRIORITY_AIRPORTS` configured in the script. Set the fare and date options, then choose **Run fare search**. Progress and matches appear in the page. The server allows one search at a time and limits the priority list to 20 airports and the date range to 450 days ahead.
+Open `http://127.0.0.1:8080`. Every search covers the full direct Wizz network. Enter airport IATA codes such as `EIN, WAW` to prioritize routes whose origin and destination are both in that list, followed by routes touching one priority airport, and then all other routes. Leave the field blank to use `PRIORITY_AIRPORTS` configured in the script. Set the fare and date options, then choose **Run fare search**. Use **Stop search** to terminate the active scan. Progress and matches appear in the page. The server allows one search at a time and limits the priority list to 20 airports and the date range to 450 days ahead.
 
 To use it from your phone while it is connected to the same network, set `WIZZ_WEB_HOST=0.0.0.0`, start the server, and open `http://<computer-LAN-address>:8080` on the phone. Set `WIZZ_WEB_TOKEN` if you want to require an access key; leave it unset to allow anyone who can reach the server to run searches. On PowerShell:
 
